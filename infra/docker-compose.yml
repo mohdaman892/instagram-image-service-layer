@@ -1,0 +1,24 @@
+services:
+  localstack:
+    image: localstack/localstack:3.6.0
+    container_name: instagram-image-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,dynamodb,apigateway,lambda,iam,logs,sts
+      - AWS_DEFAULT_REGION=us-east-1
+      - DEBUG=0
+      - LAMBDA_EXECUTOR=docker
+      - LAMBDA_DOCKER_NETWORK=instagram-image-localstack
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "localstack-data:/var/lib/localstack"
+    networks:
+      - localstack
+
+networks:
+  localstack:
+    name: instagram-image-localstack
+
+volumes:
+  localstack-data:

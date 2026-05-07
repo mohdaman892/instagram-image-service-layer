@@ -1,0 +1,136 @@
+{
+  "info": {
+    "name": "Instagram Image Service LocalStack",
+    "description": "Import this into Postman or Insomnia. Use the 'Upload Image - File Picker' request to upload an actual image file from your API client.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4566/restapis/kugbvdadcs/local/_user_request_"
+    },
+    {
+      "key": "image_id",
+      "value": "replace-with-uploaded-image-id"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "Upload Image - File Picker",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "owner_id",
+              "value": "user-123",
+              "type": "text"
+            },
+            {
+              "key": "caption",
+              "value": "Uploaded from API client",
+              "type": "text"
+            },
+            {
+              "key": "tags",
+              "value": "sample,local",
+              "type": "text",
+              "description": "Comma-separated tags."
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": [],
+              "description": "Choose an image file in Postman or Insomnia."
+            }
+          ]
+        },
+        "url": "{{base_url}}/images"
+      }
+    },
+    {
+      "name": "Upload Image - JSON Base64",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"owner_id\": \"user-123\",\n  \"file_name\": \"sample.png\",\n  \"content_type\": \"image/png\",\n  \"caption\": \"Local sample upload\",\n  \"tags\": [\"sample\", \"local\"],\n  \"image_base64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/axFZ9sAAAAASUVORK5CYII=\"\n}"
+        },
+        "url": "{{base_url}}/images"
+      }
+    },
+    {
+      "name": "List Images",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/images"
+      }
+    },
+    {
+      "name": "List Images - Filter By Owner",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/images?owner_id=user-123"
+      }
+    },
+    {
+      "name": "List Images - Filter By Content Type",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/images?content_type=image/png"
+      }
+    },
+    {
+      "name": "List Images - Filter By Tag",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/images?tag=sample"
+      }
+    },
+    {
+      "name": "View Image Metadata + Presigned URL",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/images/{{image_id}}"
+      }
+    },
+    {
+      "name": "Download Image File",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/images/{{image_id}}/download",
+        "description": "Use Send and Download / Save Response in Postman or Insomnia."
+      }
+    },
+    {
+      "name": "Delete Image",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/images/{{image_id}}"
+      }
+    }
+  ]
+}

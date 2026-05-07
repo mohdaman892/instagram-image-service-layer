@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: Instagram Image Service Layer
+  version: 1.0.0
+  description: LocalStack-backed image upload, metadata, listing, download, and delete API.
+servers:
+  - url: http://localhost:4566/restapis/{api_id}/local/_user_request_
+    variables:
+      api_id:
+        default: local-api-id
+paths:
+  /health:
+    get:
+      summary: Check service health
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /images:
+    post:
+      summary: Upload an image with metadata
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UploadImageFormRequest"
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadImageRequest"
+      responses:
+        "201":
+          description: Image uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [image]
+                properties:
+                  image:
+                    $ref: "#/components/schemas/ImageMetadata"
+        "400":
+          $ref: "#/components/responses/Error"
+    get:
+      summary: List images
+      parameters:
+        - in: query
+          name: owner_id
+          schema:
+            type: string
+          description: Filter by owner/user id.
+        - in: query
+          name: content_type
+          schema:
+            type: string
+          description: Filter by image media type, such as image/png.
+        - in: query
+          name: tag
+          schema:
+            type: string
+          description: Filter by one tag.
+      responses:
+        "200":
+          description: Images matching the supplied filters
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [images]
+                properties:
+                  images:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ImageMetadata"
+  /images/{image_id}:
+    get:
+      summary: View or download an image
+      parameters:
+        - $ref: "#/components/parameters/ImageId"
+      responses:
+        "200":
+          description: Image metadata and a temporary S3 download URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageDownloadResponse"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      summary: Delete an image and its metadata
+      parameters:
+        - $ref: "#/components/parameters/ImageId"
+      responses:
+        "200":
+          description: Image deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted, image_id]
+                properties:
+                  deleted:
+                    type: boolean
+                  image_id:
+                    type: string
+        "404":
+          $ref: "#/components/responses/Error"
+  /images/{image_id}/download:
+    get:
+      summary: Download raw image bytes
+      parameters:
+        - $ref: "#/components/parameters/ImageId"
+      responses:
+        "200":
+          description: Raw image file
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/Error"
+components:
+  parameters:
+    ImageId:
+      in: path
+      name: image_id
+      required: true
+      schema:
+        type: string
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+    UploadImageRequest:
+      type: object
+      required: [owner_id, file_name, content_type, image_base64]
+      properties:
+        owner_id:
+          type: string
+          example: user-123
+        file_name:
+          type: string
+          example: beach.png
+        content_type:
+          type: string
+          example: image/png
+        caption:
+          type: string
+          example: Sunset at the beach
+        tags:
+          type: array
+          items:
+            type: string
+          example: [travel, sunset]
+        image_base64:
+          type: string
+          format: byte
+          description: Base64-encoded image bytes.
+    UploadImageFormRequest:
+      type: object
+      required: [owner_id, file]
+      properties:
+        owner_id:
+          type: string
+          example: user-123
+        caption:
+          type: string
+          example: Uploaded from API client
+        tags:
+          type: string
+          description: Comma-separated tags.
+          example: travel,sunset
+        file:
+          type: string
+          format: binary
+          description: Image file selected from the API client upload control.
+    ImageMetadata:
+      type: object
+      required:
+        - image_id
+        - owner_id
+        - object_key
+        - file_name
+        - content_type
+        - size_bytes
+        - created_at
+        - caption
+        - tags
+      properties:
+        image_id:
+          type: string
+        owner_id:
+          type: string
+        object_key:
+          type: string
+        file_name:
+          type: string
+        content_type:
+          type: string
+        size_bytes:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        caption:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+    ImageDownloadResponse:
+      type: object
+      required: [image, download_url]
+      properties:
+        image:
+          $ref: "#/components/schemas/ImageMetadata"
+        download_url:
+          type: string
+          format: uri
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
